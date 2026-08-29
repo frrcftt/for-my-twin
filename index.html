@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>こんにちは, Twin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF3E7;
+    --paper:#FFF9F1;
+    --sakura:#F4B6C2;
+    --sakura-light:#FCE3E8;
+    --plum:#4A2E3D;
+    --gold:#C9974F;
+    --ink:#5B3E4B;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    height:100%;
+    background:var(--cream);
+    font-family:'Zen Maru Gothic', sans-serif;
+    color:var(--ink);
+    overflow:hidden;
+  }
+
+  /* subtle washi paper texture */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(201,151,79,0.06) 0, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(244,182,194,0.10) 0, transparent 45%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  #petals{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:1;
+    overflow:hidden;
+  }
+
+  .petal{
+    position:absolute;
+    top:-5%;
+    font-size:16px;
+    opacity:0.75;
+    user-select:none;
+    animation-name:fall;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+  }
+
+  @keyframes fall{
+    0%{ transform:translateY(0) translateX(0) rotate(0deg); }
+    100%{ transform:translateY(110vh) translateX(40px) rotate(360deg); }
+  }
+
+  .stage{
+    position:relative;
+    z-index:2;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .page{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:6vh 6vw;
+    opacity:0;
+    visibility:hidden;
+    transform:translateY(18px);
+    transition:opacity 0.7s ease, transform 0.7s ease, visibility 0.7s;
+  }
+
+  .page.active{
+    opacity:1;
+    visibility:visible;
+    transform:translateY(0);
+  }
+
+  .card{
+    max-width:640px;
+    width:100%;
+    text-align:center;
+  }
+
+  .eyebrow{
+    display:inline-block;
+    font-family:'Shippori Mincho', serif;
+    font-size:0.8rem;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:1.4rem;
+    border-top:1px solid var(--gold);
+    border-bottom:1px solid var(--gold);
+    padding:0.4rem 1rem;
+  }
+
+  h1.hero{
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    color:var(--plum);
+    line-height:1.15;
+    margin:0;
+  }
+
+  #page-1 h1.hero{
+    font-size:clamp(2.6rem, 8vw, 5rem);
+  }
+
+  #page-1 .jp{
+    display:block;
+    font-size:clamp(1.4rem, 4vw, 2rem);
+    color:var(--sakura);
+    margin-top:0.6rem;
+    letter-spacing:0.15em;
+  }
+
+  #page-1 .sub{
+    margin-top:1.6rem;
+    font-size:1rem;
+    color:var(--ink);
+    opacity:0.75;
+    letter-spacing:0.05em;
+  }
+
+  .message{
+    font-family:'Shippori Mincho', serif;
+    font-size:clamp(1.35rem, 3.4vw, 2.05rem);
+    line-height:1.75;
+    color:var(--plum);
+    font-weight:500;
+  }
+
+  .message.small-note{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+    line-height:1.9;
+    font-weight:500;
+  }
+
+  .signature{
+    margin-top:2.2rem;
+    font-family:'Shippori Mincho', serif;
+    font-size:1.05rem;
+    color:var(--gold);
+    letter-spacing:0.1em;
+  }
+
+  .seal{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:52px;
+    height:52px;
+    border-radius:8px;
+    background:var(--sakura);
+    color:var(--paper);
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    font-size:1.2rem;
+    margin-top:1rem;
+    box-shadow:0 3px 10px rgba(74,46,61,0.25);
+    transform:rotate(-4deg);
+  }
+
+  .divider{
+    width:46px;
+    height:2px;
+    background:var(--sakura);
+    margin:1.6rem auto;
+    border-radius:2px;
+  }
+
+  /* nav dots */
+  .nav-dots{
+    position:fixed;
+    bottom:5vh;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    gap:14px;
+    z-index:5;
+  }
+
+  .dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:rgba(74,46,61,0.2);
+    border:none;
+    cursor:pointer;
+    transition:all 0.3s ease;
+    padding:0;
+  }
+
+  .dot.active{
+    background:var(--sakura);
+    width:26px;
+    border-radius:6px;
+  }
+
+  .arrow{
+    position:fixed;
+    top:50%;
+    transform:translateY(-50%);
+    background:var(--paper);
+    border:1px solid var(--sakura-light);
+    color:var(--plum);
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    font-size:1.1rem;
+    cursor:pointer;
+    z-index:5;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 4px 14px rgba(74,46,61,0.12);
+    transition:transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .arrow:hover{ transform:translateY(-50%) scale(1.08); }
+  .arrow:disabled{ opacity:0; pointer-events:none; }
+
+  #prevBtn{ left:4vw; }
+  #nextBtn{ right:4vw; }
+
+  .page-label{
+    position:fixed;
+    top:5vh;
+    left:50%;
+    transform:translateX(-50%);
+    font-family:'Shippori Mincho', serif;
+    font-size:0.75rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--gold);
+    opacity:0.8;
+    z-index:5;
+  }
+
+  @media (max-width:600px){
+    .arrow{ width:36px; height:36px; font-size:1rem; }
+    #prevBtn{ left:3vw; }
+    #nextBtn{ right:3vw; }
+    .nav-dots{ bottom:3.5vh; }
+  }
+</style>
+</head>
+<body>
+
+<div id="petals"></div>
+
+<div class="page-label" id="pageLabel">01 — Hello</div>
+
+<div class="stage">
+
+  <div class="page active" id="page-1">
+    <div class="card">
+      <span class="eyebrow">for my twin</span>
+      <h1 class="hero">Konichiwa, Twin<span class="jp">こんにちは、ツイン</span></h1>
+      <p class="sub">a little corner of the internet, made just for you</p>
+    </div>
+  </div>
+
+  <div class="page" id="page-2">
+    <div class="card">
+      <span class="eyebrow">02 · a wish</span>
+      <p class="message">You make my day beautiful — I wish your morning is always good, that you're always happy, and that you, my twin, always stay healthy.</p>
+      <div class="divider"></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-3">
+    <div class="card">
+      <span class="eyebrow">03 · a promise</span>
+      <p class="message">I know, twin, you'll leave me one day — and when that time comes, I will try my best, twin.</p>
+      <div class="divider"></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-4">
+    <div class="card">
+      <span class="eyebrow">04 · twin, my feeling</span>
+      <p class="message small-note">
+        I just want someone to care about me, to see how I feel, to take care of me without me even having to say it — but nobody does.
+        I just give everything to anyone I want something from, and I guess that makes me a fool for expecting it back.
+        But whatever happens, twin, be happy always — keep a smile on your face, because sadness and tears don't suit you. Be happy forever.
+      </p>
+      <div class="signature">— by your twin</div>
+      <div class="seal">絆</div>
+    </div>
+  </div>
+
+</div>
+
+<button class="arrow" id="prevBtn" aria-label="Previous page">&#8592;</button>
+<button class="arrow" id="nextBtn" aria-label="Next page">&#8594;</button>
+
+<div class="nav-dots" id="navDots">
+  <button class="dot active" data-page="0"></button>
+  <button class="dot" data-page="1"></button>
+  <button class="dot" data-page="2"></button>
+  <button class="dot" data-page="3"></button>
+</div>
+
+<script>
+  const pages = document.querySelectorAll('.page');
+  const dots = document.querySelectorAll('.dot');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const pageLabel = document.getElementById('pageLabel');
+  const labels = ["01 — Hello", "02 — A Wish", "03 — A Promise", "04 — My Feeling"];
+  let current = 0;
+
+  function showPage(idx){
+    pages.forEach((p,i)=> p.classList.toggle('active', i===idx));
+    dots.forEach((d,i)=> d.classList.toggle('active', i===idx));
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === pages.length - 1;
+    pageLabel.textContent = labels[idx];
+    current = idx;
+  }
+
+  dots.forEach(dot=>{
+    dot.addEventListener('click', ()=> showPage(parseInt(dot.dataset.page)));
+  });
+
+  prevBtn.addEventListener('click', ()=> { if(current>0) showPage(current-1); });
+  nextBtn.addEventListener('click', ()=> { if(current<pages.length-1) showPage(current+1); });
+
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowRight' && current < pages.length-1) showPage(current+1);
+    if(e.key === 'ArrowLeft' && current > 0) showPage(current-1);
+  });
+
+  // simple touch swipe
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e=>{ touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e=>{
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if(dx > 60 && current > 0) showPage(current-1);
+    if(dx < -60 && current < pages.length-1) showPage(current+1);
+  });
+
+  showPage(0);
+
+  // falling sakura petals
+  const petalContainer = document.getElementById('petals');
+  const petalChars = ['🌸','✿'];
+  const petalCount = 18;
+  for(let i=0;i<petalCount;i++){
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = petalChars[Math.floor(Math.random()*petalChars.length)];
+    p.style.left = Math.random()*100 + 'vw';
+    const duration = 9 + Math.random()*10;
+    p.style.animationDuration = duration + 's';
+    p.style.animationDelay = (Math.random()*duration) + 's';
+    p.style.fontSize = (12 + Math.random()*14) + 'px';
+    p.style.opacity = 0.4 + Math.random()*0.5;
+    petalContainer.appendChild(p);
+  }
+</script>
+
+</body>
+</html>
